@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="FitPlanner PRO — seu treino, sua evolução.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>FitPlanner PRO</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="FitPlanner PRO início">
+        <span class="brand-mark">F</span>
+        <span>FITPLANNER <b>PRO</b></span>
+      </a>
+      <button class="icon-btn" id="settingsBtn" aria-label="Configurações">⚙</button>
+    </header>
+
+    <main>
+      <section id="dashboard" class="screen active">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">SEU TREINO. SUA EVOLUÇÃO.</p>
+            <h1>Vamos evoluir<br><span>um treino por vez.</span></h1>
+            <p class="muted" id="welcomeText">Monte seu plano e acompanhe cada conquista.</p>
+          </div>
+          <div class="hero-orbit"><div class="hero-core">FP<span>+</span></div></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">▦</span><span class="stat-label">Treinos na semana</span><strong id="weekCount">0/0</strong><small id="weekSub">Comece hoje</small></article>
+          <article class="stat-card"><span class="stat-icon">↗</span><span class="stat-label">Sessões concluídas</span><strong id="totalCount">0</strong><small>Histórico total</small></article>
+          <article class="stat-card"><span class="stat-icon">⏱</span><span class="stat-label">Tempo médio</span><strong id="avgTime">—</strong><small>Por sessão</small></article>
+          <article class="stat-card"><span class="stat-icon">◆</span><span class="stat-label">Exercícios</span><strong id="exerciseCount">0</strong><small>Na sua ficha</small></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">PLANO ATUAL</p><h2>Sua semana</h2></div><button class="text-btn" data-go="progress">Ver evolução →</button></div>
+        <div id="weekStrip" class="week-strip"></div>
+        <article class="next-card">
+          <div class="next-copy"><span class="pill green" id="nextPill">PRÓXIMO TREINO</span><h3 id="nextTitle">Configure seu treino</h3><p class="muted" id="nextDesc">Informe seus objetivos para montar sua ficha.</p><button class="primary-btn" id="startNextBtn">Montar meu treino <span>→</span></button></div>
+          <div class="next-art"><span>🏋️</span><small>FOCO<br>NO PROGRESSO</small></div>
+        </article>
+        <div class="section-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Seu progresso</h2></div></div>
+        <article class="panel"><div class="panel-head"><div><h3>Volume de treino</h3><p class="muted">Últimas 4 semanas</p></div><span class="trend">● Evolução</span></div><div class="mini-bars" id="volumeBars"><span style="height:18%"></span><span style="height:30%"></span><span style="height:48%"></span><span style="height:64%"></span><span style="height:42%"></span><span style="height:78%"></span><span style="height:90%"></span></div><div class="bar-labels"><span>4 sem.</span><span>3 sem.</span><span>2 sem.</span><span>Atual</span></div></article>
+      </section>
+
+      <section id="workout" class="screen">
+        <div class="page-head"><p class="eyebrow">SESSÃO DE TREINO</p><h1 id="workoutTitle">Treino de hoje</h1><p class="muted" id="workoutSubtitle">Musculação primeiro. Cardio sempre ao final.</p></div>
+        <div class="session-progress"><div><b id="doneCount">0</b><span class="muted"> exercícios concluídos</span></div><span id="sessionClock" class="clock">00:00</span></div>
+        <div class="progress-track"><span id="sessionProgress"></span></div>
+        <div id="exerciseList" class="exercise-list"></div>
+        <article class="cardio-card"><div class="cardio-icon">♥</div><div class="grow"><b>Cardio — etapa final</b><p class="muted" id="cardioText">Após concluir a musculação, faça seu cardio.</p></div><span class="pill">FINAL</span></article>
+        <div class="workout-actions"><button class="secondary-btn" id="editWorkoutBtn">Editar ficha</button><button class="primary-btn" id="finishWorkoutBtn">Finalizar treino ✓</button></div>
+      </section>
+
+      <section id="progress" class="screen">
+        <div class="page-head"><p class="eyebrow">DADOS E CONSISTÊNCIA</p><h1>Sua evolução</h1><p class="muted">Acompanhe frequência, cargas e recomendações.</p></div>
+        <div class="stats-grid compact"><article class="stat-card"><span class="stat-label">Treinos concluídos</span><strong id="progressTotal">0</strong></article><article class="stat-card"><span class="stat-label">Sequência atual</span><strong id="streak">0 dias</strong></article></div>
+        <article class="panel"><div class="panel-head"><div><h3>Progressão de cargas</h3><p class="muted">Compare suas últimas execuções</p></div></div><div id="loadHistory" class="load-history"><p class="muted">Seus registros aparecerão aqui após os treinos.</p></div></article>
+        <div class="section-heading"><div><p class="eyebrow">INTELIGÊNCIA DE TREINO</p><h2>Próximos passos</h2></div></div>
+        <div id="recommendations" class="recommendations"></div>
+        <div class="section-heading"><div><p class="eyebrow">CALENDÁRIO</p><h2>Últimos 7 dias</h2></div></div>
+        <div id="historyDays" class="history-days"></div>
+      </section>
+
+      <section id="library" class="screen">
+        <div class="page-head"><p class="eyebrow">APRENDA A EXECUTAR</p><h1>Exercícios</h1><p class="muted">Vídeos demonstrativos e orientações de execução.</p></div>
+        <input class="search" id="exerciseSearch" placeholder="Buscar exercício..." aria-label="Buscar exercício">
+        <div id="libraryList" class="library-list"></div>
+      </section>
+
+      <section id="profile" class="screen">
+        <div class="page-head"><p class="eyebrow">PERSONALIZAÇÃO</p><h1>Seu perfil</h1><p class="muted">Ajuste seus objetivos e preferências.</p></div>
+        <form id="profileForm" class="panel form-panel">
+          <label>Qual é seu objetivo?<select id="goal"><option value="emagrecimento">Emagrecimento e condicionamento</option><option value="hipertrofia">Hipertrofia / ganho de massa</option><option value="forca">Força</option><option value="saude">Saúde e condicionamento geral</option></select></label>
+          <div class="form-row"><label>Dias por semana<select id="days"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label><label>Tempo disponível<select id="duration"><option value="30">30 minutos</option><option value="35">35 minutos</option><option value="40" selected>40 minutos</option><option value="45">45 minutos</option></select></label></div>
+          <label>Experiência<select id="level"><option value="beginner">Iniciante</option><option value="intermediate">Intermediário</option><option value="advanced">Avançado</option></select></label>
+          <label>Você sente alguma dor ou tem restrição?<textarea id="pain" rows="3" placeholder="Ex.: dor no joelho ao agachar, desconforto lombar..."></textarea></label>
+          <label>Observações adicionais<textarea id="notes" rows="2" placeholder="Equipamentos disponíveis, preferências..."></textarea></label>
+          <div class="notice">As informações sobre dor servem para sinalizar exercícios que exigem avaliação ou adaptação. O app não faz diagnóstico. Não treine através da dor; procure orientação profissional quando necessário.</div>
+          <button class="primary-btn full" type="submit">Gerar / atualizar minha ficha →</button>
+        </form>
+        <button class="danger-btn full" id="resetBtn">Apagar dados deste aparelho</button>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-screen="dashboard"><span>⌂</span><small>Início</small></button>
+      <button class="nav-item" data-screen="workout"><span>▤</span><small>Treino</small></button>
+      <button class="nav-item" data-screen="progress"><span>↗</span><small>Evolução</small></button>
+      <button class="nav-item" data-screen="library"><span>▶</span><small>Exercícios</small></button>
+      <button class="nav-item" data-screen="profile"><span>◎</span><small>Perfil</small></button>
+    </nav>
+  </div>
+
+  <dialog id="editDialog" class="dialog"><form method="dialog" id="editForm"><div class="dialog-head"><div><p class="eyebrow">PERSONALIZAR</p><h2>Editar exercício</h2></div><button class="icon-btn" value="cancel">✕</button></div><input type="hidden" id="editId"><label>Nome<input id="editName" required></label><div class="form-row"><label>Séries<input id="editSets" type="number" min="1" max="10"></label><label>Repetições<input id="editReps" type="text"></label></div><div class="form-row"><label>Carga (kg)<input id="editLoad" type="number" min="0" step="0.5"></label><label>Descanso (s)<input id="editRest" type="number" min="15" max="300"></label></div><label>Vídeo demonstrativo (URL)<input id="editVideo" type="url" placeholder="https://..."></label><button class="primary-btn full" id="saveExerciseBtn" value="save">Salvar alterações</button></form></dialog>
+  <dialog id="timerDialog" class="dialog timer-dialog"><div class="dialog-head"><div><p class="eyebrow">RECUPERAÇÃO</p><h2>Tempo de descanso</h2></div><button class="icon-btn" id="closeTimer">✕</button></div><div class="timer-ring"><strong id="timerValue">01:30</strong><span>REST</span></div><div class="timer-controls"><button class="secondary-btn" id="minusTimer">− 15s</button><button class="primary-btn" id="pauseTimer">Pausar</button><button class="secondary-btn" id="plusTimer">+ 15s</button></div><p class="muted center" id="timerMessage">Respire e prepare a próxima série.</p></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
