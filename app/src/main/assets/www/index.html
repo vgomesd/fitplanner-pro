@@ -37,7 +37,7 @@
           <article class="stat-card"><span class="stat-icon">⏱</span><span class="stat-label">Tempo médio</span><strong id="avgTime">—</strong><small>Por sessão</small></article>
           <article class="stat-card"><span class="stat-icon">◆</span><span class="stat-label">Exercícios</span><strong id="exerciseCount">0</strong><small>Na sua ficha</small></article>
         </div>
-        <div class="section-heading"><div><p class="eyebrow">PLANO ATUAL</p><h2>Sua semana</h2></div><button class="text-btn" data-go="progress">Ver evolução →</button></div>
+        <div class="section-heading"><div><p class="eyebrow">PLANO ATUAL</p><h2>Sua semana</h2></div><button class="text-btn" data-go="agenda">Ver agenda →</button></div>
         <div id="weekStrip" class="week-strip"></div>
         <article class="next-card">
           <div class="next-copy"><span class="pill green" id="nextPill">PRÓXIMO TREINO</span><h3 id="nextTitle">Configure seu treino</h3><p class="muted" id="nextDesc">Informe seus objetivos para montar sua ficha.</p><button class="primary-btn" id="startNextBtn">Montar meu treino <span>→</span></button></div>
@@ -47,7 +47,19 @@
         <article class="panel"><div class="panel-head"><div><h3>Volume de treino</h3><p class="muted">Últimas 4 semanas</p></div><span class="trend">● Evolução</span></div><div class="mini-bars" id="volumeBars"><span style="height:18%"></span><span style="height:30%"></span><span style="height:48%"></span><span style="height:64%"></span><span style="height:42%"></span><span style="height:78%"></span><span style="height:90%"></span></div><div class="bar-labels"><span>4 sem.</span><span>3 sem.</span><span>2 sem.</span><span>Atual</span></div></article>
       </section>
 
-      <section id="workout" class="screen">
+
+      <section id="agenda" class="screen">
+        <div class="page-head"><p class="eyebrow">PLANEJAMENTO SEMANAL</p><h1>Agenda de treinos</h1><p class="muted">Veja o que está programado para cada dia, inclusive os próximos treinos.</p></div>
+        <div class="agenda-week-nav">
+          <button class="icon-btn" id="agendaPrev" aria-label="Semana anterior">‹</button>
+          <div><b id="agendaWeekLabel">Esta semana</b><small id="agendaWeekSub">Sua programação</small></div>
+          <button class="icon-btn" id="agendaNext" aria-label="Próxima semana">›</button>
+        </div>
+        <div id="agendaDays" class="agenda-days"></div>
+        <div class="agenda-legend"><span><i class="legend-dot scheduled"></i> Treino programado</span><span><i class="legend-dot completed"></i> Concluído</span><span><i class="legend-dot rest"></i> Descanso</span></div>
+        <div class="notice agenda-note">A agenda mostra a divisão semanal da sua ficha. Para mudar os dias programados, atualize sua ficha no Perfil; a distribuição é recalculada conforme a frequência escolhida.</div>
+      </section>
+\n      <section id="workout" class="screen">
         <div class="page-head"><p class="eyebrow">SESSÃO DE TREINO</p><h1 id="workoutTitle">Treino de hoje</h1><p class="muted" id="workoutSubtitle">Musculação primeiro. Cardio sempre ao final.</p></div>
         <div class="session-progress"><div><b id="doneCount">0</b><span class="muted"> exercícios concluídos</span></div><span id="sessionClock" class="clock">00:00</span></div>
         <div class="progress-track"><span id="sessionProgress"></span></div>
@@ -89,6 +101,7 @@
 
     <nav class="bottom-nav">
       <button class="nav-item active" data-screen="dashboard"><span>⌂</span><small>Início</small></button>
+      <button class="nav-item" data-screen="agenda"><span>▦</span><small>Agenda</small></button>
       <button class="nav-item" data-screen="workout"><span>▤</span><small>Treino</small></button>
       <button class="nav-item" data-screen="progress"><span>↗</span><small>Evolução</small></button>
       <button class="nav-item" data-screen="library"><span>▶</span><small>Exercícios</small></button>

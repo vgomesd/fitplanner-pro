@@ -21,3 +21,15 @@ Abra a pasta no Android Studio e aguarde a sincronização do Gradle; depois esc
 - Dados: armazenamento local do WebView (limpar dados do app apaga o histórico).
 
 Observação: este pacote contém o projeto-fonte Android e automação de compilação. O APK binário precisa ser compilado pelo Android SDK/Gradle no GitHub Actions ou Android Studio; este ambiente não possui Android SDK instalado.
+
+
+## Atualização 1.1.0 — Agenda semanal
+- Nova aba **Agenda** na navegação inferior.
+- Visualização de segunda a domingo com navegação entre semanas.
+- Prévia do treino de cada dia, incluindo exercícios, séries, repetições e cardio.
+- Identificação de treinos programados, concluídos, pendentes e dias de descanso.
+- Botão para abrir diretamente a ficha de qualquer dia programado.
+- Atualização Android com `versionCode 2` e `versionName 1.1.0`.
+
+### Atualizar o repositório existente
+Extraia o ZIP de atualização e envie o conteúdo da pasta do projeto para a raiz do repositório GitHub `vgomesd/fitplanner-pro`, substituindo os arquivos existentes quando solicitado. Faça o commit na branch `main`. O workflow `Build FitPlanner PRO APK` será executado automaticamente. Baixe o artefato `FitPlanner-PRO-debug-APK` na execução concluída.

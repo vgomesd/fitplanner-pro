@@ -19,12 +19,12 @@ const catalog = [
  {id:"abd",name:"Prancha",group:"Core",sets:2,reps:"20–30 s",load:0,rest:45,icon:"🧘",tips:"Mantenha o corpo alinhado e respire normalmente.",tags:["lombar"]}
 ];
 const defaultState = {profile:null,plan:[],logs:[],lastSession:null,activeDay:null};
-let state = loadState(), sessionStart=0, sessionInterval=null, timerInterval=null, timerRemaining=90, timerPaused=false;
+let state = loadState(), sessionStart=0, sessionInterval=null, timerInterval=null, timerRemaining=90, timerPaused=false, agendaWeekOffset=0;
 function loadState(){try{return {...defaultState,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return {...defaultState}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));renderDashboard();renderProgress()}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
-function go(screen){$$(".screen").forEach(x=>x.classList.toggle("active",x.id===screen));$$(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.screen===screen));if(screen==="workout")renderWorkout();if(screen==="library")renderLibrary();if(screen==="progress")renderProgress();window.scrollTo(0,0)}
+function go(screen){$$(".screen").forEach(x=>x.classList.toggle("active",x.id===screen));$$(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.screen===screen));if(screen==="workout")renderWorkout();if(screen==="agenda")renderAgenda();if(screen==="library")renderLibrary();if(screen==="progress")renderProgress();window.scrollTo(0,0)}
 $$(".nav-item").forEach(b=>b.addEventListener("click",()=>go(b.dataset.screen)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#settingsBtn").onclick=()=>go("profile");
@@ -65,6 +65,43 @@ function renderDashboard(){
  $("#startNextBtn").onclick=()=>{if(!p){go("profile");return}state.activeDay=next.id;save();go("workout")};
  const bars=$("#volumeBars");if(bars){const vals=[.22,.35,.4,.55,.48,.7,.88];bars.innerHTML=vals.map(v=>`<span style="height:${v*100}%"></span>`).join("")}
 }
+
+function startOfAgendaWeek(offset=0){
+ const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+offset*7);return d;
+}
+function sameLocalDay(a,b){return new Date(a).toDateString()===b.toDateString()}
+function renderAgenda(){
+ const start=startOfAgendaWeek(agendaWeekOffset), end=new Date(start);end.setDate(end.getDate()+6);
+ const fmt=d=>d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
+ $("#agendaWeekLabel").textContent=agendaWeekOffset===0?"Esta semana":agendaWeekOffset===1?"Próxima semana":agendaWeekOffset===-1?"Semana anterior":`${fmt(start)} – ${fmt(end)}`;
+ $("#agendaWeekSub").textContent=`${fmt(start)} até ${fmt(end)}`;
+ const wrap=$("#agendaDays");wrap.innerHTML="";
+ if(!state.profile||!state.plan.length){
+  wrap.innerHTML='<article class="panel agenda-empty"><div class="agenda-empty-icon">▦</div><h3>Sua agenda ainda está vazia</h3><p class="muted">Configure seu objetivo, dias disponíveis e duração para visualizar seus treinos da semana.</p><button class="primary-btn full" onclick="go(\'profile\')">Montar minha ficha →</button></article>';return;
+ }
+ for(let i=0;i<7;i++){
+  const date=new Date(start);date.setDate(start.getDate()+i);
+  const dayPlan=state.plan.find(p=>p.weekday===date.getDay());
+  const log=dayPlan&&state.logs.find(l=>l.dayId===dayPlan.id&&sameLocalDay(l.date,date));
+  const today=sameLocalDay(date,new Date());
+  const isPast=date<new Date(new Date().setHours(0,0,0,0));
+  let status=log?"Concluído":dayPlan?(isPast?"Pendente":"Programado"):"Descanso";
+  const statusClass=log?"completed":dayPlan?"scheduled":"rest";
+  const dateLabel=date.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","");
+  const card=document.createElement("article");card.className=`agenda-day-card ${today?"is-today":""} ${statusClass}`;
+  if(dayPlan){
+   const preview=dayPlan.exercises.slice(0,4).map(e=>`<li>${esc(e.name)} <span>${e.sets} × ${esc(e.reps)}</span></li>`).join("");
+   const extra=dayPlan.exercises.length>4?`<li class="more-exercises">+ ${dayPlan.exercises.length-4} exercícios</li>`:"";
+   card.innerHTML=`<div class="agenda-day-top"><div class="agenda-date"><span>${dateLabel}</span><b>${String(date.getDate()).padStart(2,"0")}</b></div><div class="agenda-day-title"><h3>${esc(dayPlan.name)}</h3><p>${dayPlan.exercises.length} exercícios · ${state.profile.duration} min estimados</p></div><span class="agenda-status ${statusClass}">${status}</span></div><ul class="agenda-exercises">${preview}${extra}</ul><div class="agenda-card-footer"><span>♥ Cardio: ${dayPlan.cardio.minutes} min ao final</span><button class="small-btn agenda-open" data-day="${dayPlan.id}">${log?"Ver ficha":"Ver treino"} →</button></div>`;
+  }else{
+   card.innerHTML=`<div class="agenda-day-top"><div class="agenda-date"><span>${dateLabel}</span><b>${String(date.getDate()).padStart(2,"0")}</b></div><div class="agenda-day-title"><h3>Dia de recuperação</h3><p>Sem musculação programada</p></div><span class="agenda-status rest">Descanso</span></div><p class="agenda-rest-copy">Recuperação, mobilidade leve e sono também fazem parte do progresso.</p>`;
+  }
+  wrap.appendChild(card);
+ }
+ wrap.querySelectorAll(".agenda-open").forEach(btn=>btn.addEventListener("click",()=>{state.activeDay=btn.dataset.day;go("workout")}));
+}
+$("#agendaPrev").onclick=()=>{agendaWeekOffset--;renderAgenda()};
+$("#agendaNext").onclick=()=>{agendaWeekOffset++;renderAgenda()};
 function goalLabel(g){return ({emagrecimento:"Emagrecimento",hipertrofia:"Hipertrofia",forca:"Força",saude:"Saúde geral"})[g]||g}
 function renderWorkout(){
  if(!state.profile){$("#workoutTitle").textContent="Configure seu treino";$("#workoutSubtitle").textContent="Preencha seu perfil para gerar uma ficha.";$("#exerciseList").innerHTML='<div class="panel"><p class="muted">Seu plano personalizado aparecerá aqui.</p><button class="primary-btn full" id="configureFromWorkout">Configurar perfil →</button></div>';$("#configureFromWorkout").onclick=()=>go("profile");return}
