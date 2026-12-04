@@ -17,3 +17,19 @@
 .agenda-rest-copy{font-size:10px;color:var(--muted);margin:12px 0 2px 53px;line-height:1.45}
 .agenda-empty{text-align:center;padding:28px 18px}.agenda-empty-icon{font-size:32px;color:var(--green);margin-bottom:8px}.agenda-empty h3{font:700 16px Manrope;margin:0 0 7px}.agenda-note{margin-top:14px}
 @media(max-width:380px){.nav-item{min-width:0;flex:1}.nav-item small{font-size:8px}.agenda-status{font-size:8px;padding:5px}.agenda-day-card{padding:11px}}
+
+/* Programação personalizada de dias */
+.weekday-picker{border:1px solid var(--line);border-radius:13px;padding:12px;margin:0;min-width:0}
+.weekday-picker legend{font-size:11px;font-weight:800;color:#dce8f2;padding:0 5px}
+.weekday-picker .muted{font-size:10px;margin:2px 0 11px}
+.weekday-choices{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekday-choices label{display:block;cursor:pointer}
+.weekday-choices input{position:absolute;opacity:0;width:1px;height:1px}
+.weekday-choices span{display:grid;place-items:center;min-height:37px;border:1px solid #2b425b;background:#102137;border-radius:9px;color:#a9bbcc;font-size:10px;font-weight:800}
+.weekday-choices input:checked+span{background:#17452f;border-color:#4ade80;color:#4ade80}
+.weekday-choices input:focus-visible+span{outline:2px solid #4ade80;outline-offset:2px}
+.weekday-count{display:block;margin-top:9px;color:var(--green);font-size:10px;font-weight:700}
+.weekday-count.invalid{color:#fbbf24}
+.agenda-actions{display:flex;gap:5px;align-items:center}
+.agenda-actions .small-btn{padding:8px 9px}
+@media(max-width:360px){.weekday-choices{gap:3px}.weekday-choices span{font-size:9px;min-height:34px}}

@@ -57,7 +57,7 @@
         </div>
         <div id="agendaDays" class="agenda-days"></div>
         <div class="agenda-legend"><span><i class="legend-dot scheduled"></i> Treino programado</span><span><i class="legend-dot completed"></i> Concluído</span><span><i class="legend-dot rest"></i> Descanso</span></div>
-        <div class="notice agenda-note">A agenda mostra a divisão semanal da sua ficha. Para mudar os dias programados, atualize sua ficha no Perfil; a distribuição é recalculada conforme a frequência escolhida.</div>
+        <div class="notice agenda-note">Escolha seus dias no Perfil. Use as setas para trocar a ordem dos treinos entre os dias programados.</div>
       </section>
 \n      <section id="workout" class="screen">
         <div class="page-head"><p class="eyebrow">SESSÃO DE TREINO</p><h1 id="workoutTitle">Treino de hoje</h1><p class="muted" id="workoutSubtitle">Musculação primeiro. Cardio sempre ao final.</p></div>
@@ -89,6 +89,20 @@
         <form id="profileForm" class="panel form-panel">
           <label>Qual é seu objetivo?<select id="goal"><option value="emagrecimento">Emagrecimento e condicionamento</option><option value="hipertrofia">Hipertrofia / ganho de massa</option><option value="forca">Força</option><option value="saude">Saúde e condicionamento geral</option></select></label>
           <div class="form-row"><label>Dias por semana<select id="days"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label><label>Tempo disponível<select id="duration"><option value="30">30 minutos</option><option value="35">35 minutos</option><option value="40" selected>40 minutos</option><option value="45">45 minutos</option></select></label></div>
+          <fieldset class="weekday-picker">
+            <legend>Quais dias você prefere treinar?</legend>
+            <p class="muted">Selecione os dias exatos. A quantidade deve corresponder aos dias por semana escolhidos acima.</p>
+            <div id="weekdayChoices" class="weekday-choices">
+              <label><input type="checkbox" value="1"><span>Seg</span></label>
+              <label><input type="checkbox" value="2"><span>Ter</span></label>
+              <label><input type="checkbox" value="3"><span>Qua</span></label>
+              <label><input type="checkbox" value="4"><span>Qui</span></label>
+              <label><input type="checkbox" value="5"><span>Sex</span></label>
+              <label><input type="checkbox" value="6"><span>Sáb</span></label>
+              <label><input type="checkbox" value="0"><span>Dom</span></label>
+            </div>
+            <small id="weekdayCount" class="weekday-count">5 dias selecionados</small>
+          </fieldset>
           <label>Experiência<select id="level"><option value="beginner">Iniciante</option><option value="intermediate">Intermediário</option><option value="advanced">Avançado</option></select></label>
           <label>Você sente alguma dor ou tem restrição?<textarea id="pain" rows="3" placeholder="Ex.: dor no joelho ao agachar, desconforto lombar..."></textarea></label>
           <label>Observações adicionais<textarea id="notes" rows="2" placeholder="Equipamentos disponíveis, preferências..."></textarea></label>

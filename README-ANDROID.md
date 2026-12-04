@@ -33,3 +33,17 @@ Observação: este pacote contém o projeto-fonte Android e automação de compi
 
 ### Atualizar o repositório existente
 Extraia o ZIP de atualização e envie o conteúdo da pasta do projeto para a raiz do repositório GitHub `vgomesd/fitplanner-pro`, substituindo os arquivos existentes quando solicitado. Faça o commit na branch `main`. O workflow `Build FitPlanner PRO APK` será executado automaticamente. Baixe o artefato `FitPlanner-PRO-debug-APK` na execução concluída.
+
+
+## Atualização 1.2.0 — Programação personalizada
+- Seleção dos dias exatos da semana no Perfil (segunda a domingo).
+- Validação para exigir a mesma quantidade de dias escolhida em "Dias por semana".
+- Padrões iniciais sugeridos para 2, 3, 4, 5 ou 6 dias, editáveis pelo usuário.
+- Agenda com setas para trocar a posição dos treinos entre os dias selecionados.
+- Mantém cargas, exercícios e ajustes personalizados ao regenerar a ficha sempre que o exercício continuar no novo plano.
+- Android versionCode 3 / versionName 1.2.0.
+
+### Atualizar no GitHub
+Envie o conteúdo desta pasta para a raiz do repositório `vgomesd/fitplanner-pro`, substituindo os arquivos. Faça commit na branch `main`. O workflow `Build FitPlanner PRO APK` gera o novo artefato.
+
+**Atenção sobre instalação:** como a compilação usa assinatura de depuração gerada no ambiente de CI, o Android pode não aceitar instalar a nova compilação por cima da anterior. Se aparecer erro de assinatura, não desinstale antes de decidir sobre seus dados locais: desinstalar pode apagar histórico e configurações. A versão atual não tem exportação/importação de backup.

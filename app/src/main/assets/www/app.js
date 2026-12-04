@@ -28,8 +28,12 @@ function go(screen){$$(".screen").forEach(x=>x.classList.toggle("active",x.id===
 $$(".nav-item").forEach(b=>b.addEventListener("click",()=>go(b.dataset.screen)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#settingsBtn").onclick=()=>go("profile");
-function profileFromForm(){return {goal:$("#goal").value,days:+$("#days").value,duration:+$("#duration").value,level:$("#level").value,pain:$("#pain").value.trim(),notes:$("#notes").value.trim()}}
-function fillProfile(p){if(!p)return;$("#goal").value=p.goal;$("#days").value=p.days;$("#duration").value=p.duration;$("#level").value=p.level;$("#pain").value=p.pain||"";$("#notes").value=p.notes||""}
+function selectedWeekdays(){return $$("#weekdayChoices input:checked").map(x=>+x.value).sort((a,b)=>a-b)}
+function defaultWeekdays(count){const patterns={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};return patterns[count]||[1,2,3,4,5].slice(0,count)}
+function updateWeekdayCount(){const n=selectedWeekdays().length,needed=+$("#days").value;$("#weekdayCount").textContent=`${n} de ${needed} dias selecionados${n===needed?" · correto":" · selecione "+Math.max(0,needed-n)+" dia(s) a mais"}`;$("#weekdayCount").classList.toggle("invalid",n!==needed)}
+function setWeekdayChecks(days){const chosen=days||defaultWeekdays(+$("#days").value);$$("#weekdayChoices input").forEach(x=>x.checked=chosen.includes(+x.value));updateWeekdayCount()}
+function profileFromForm(){return {goal:$("#goal").value,days:+$("#days").value,scheduleDays:selectedWeekdays(),duration:+$("#duration").value,level:$("#level").value,pain:$("#pain").value.trim(),notes:$("#notes").value.trim()}}
+function fillProfile(p){if(!p){setWeekdayChecks(defaultWeekdays(+$("#days").value));return}$("#goal").value=p.goal;$("#days").value=p.days;$("#duration").value=p.duration;$("#level").value=p.level;$("#pain").value=p.pain||"";$("#notes").value=p.notes||"";setWeekdayChecks(p.scheduleDays?.length?p.scheduleDays:defaultWeekdays(p.days))}
 function generatePlan(p){
  const beginner=p.level==="beginner", base=beginner?2:3;
  const splits={
@@ -45,10 +49,15 @@ function generatePlan(p){
  if(/joelho/.test(pain))blocked.push("agachamento","cadeiraext");
  if(/lombar|coluna|costas/.test(pain))blocked.push("agachamento","remada");
  if(/ombro/.test(pain))blocked.push("desenvolvimento","elevacao","supino","chestpress");
- const result=selected.map(([name,ids],idx)=>({id:"day"+idx,name,weekday:[1,2,3,4,5,6][idx],exercises:ids.filter(id=>!blocked.includes(id)).map(id=>({...catalog.find(e=>e.id===id),sets:beginner?Math.min(catalog.find(e=>e.id===id).sets,2):catalog.find(e=>e.id===id).sets,load:0,doneSets:[]})),cardio:{minutes:p.goal==="emagrecimento"?12:10,mode:"caminhada ou bicicleta"}}));
+ const result=selected.map(([name,ids],idx)=>({id:"day"+idx,name,weekday:(p.scheduleDays?.length===p.days?p.scheduleDays:defaultWeekdays(p.days))[idx],exercises:ids.filter(id=>!blocked.includes(id)).map(id=>({...catalog.find(e=>e.id===id),sets:beginner?Math.min(catalog.find(e=>e.id===id).sets,2):catalog.find(e=>e.id===id).sets,load:0,doneSets:[]})),cardio:{minutes:p.goal==="emagrecimento"?12:10,mode:"caminhada ou bicicleta"}}));
  return result;
 }
-$("#profileForm").addEventListener("submit",e=>{e.preventDefault();const p=profileFromForm();state.profile=p;state.plan=generatePlan(p);state.activeDay=null;save();toast("Sua ficha foi gerada! Revise os exercícios e cargas iniciais.");go("dashboard")});
+$("#days").addEventListener("change",updateWeekdayCount);
+$("#weekdayChoices").addEventListener("change",updateWeekdayCount);
+$("#profileForm").addEventListener("submit",e=>{e.preventDefault();const p=profileFromForm();if(p.scheduleDays.length!==p.days){toast(`Selecione exatamente ${p.days} dias para treinar.`);return}const previous=state.plan.flatMap(d=>d.exercises);
+ const nextPlan=generatePlan(p);
+ nextPlan.forEach(d=>d.exercises.forEach(ex=>{const old=previous.find(x=>x.id===ex.id);if(old){ex.name=old.name;ex.sets=old.sets;ex.reps=old.reps;ex.load=old.load;ex.rest=old.rest;ex.video=old.video;ex.doneSets=[]}}));
+ state.profile=p;state.plan=nextPlan;state.activeDay=null;save();toast("Ficha e agenda atualizadas com seus dias preferidos.");go("agenda")});
 function currentDay(){const today=new Date().getDay();return state.plan.find(x=>x.weekday===today)||state.plan.find(x=>!state.logs.some(l=>l.dayId===x.id))||state.plan[0]}
 function renderDashboard(){
  const p=state.profile;$("#welcomeText").textContent=p?`Objetivo: ${goalLabel(p.goal)} · ${p.days} dias por semana · ${p.duration} min`:"Monte seu plano e acompanhe cada conquista.";
@@ -70,6 +79,14 @@ function startOfAgendaWeek(offset=0){
  const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+offset*7);return d;
 }
 function sameLocalDay(a,b){return new Date(a).toDateString()===b.toDateString()}
+function moveWorkoutSlot(dayId,direction){
+ const ordered=[...state.plan].sort((a,b)=>a.weekday-b.weekday);
+ const index=ordered.findIndex(d=>d.id===dayId),target=index+direction;
+ if(index<0||target<0||target>=ordered.length)return;
+ const a=ordered[index],b=ordered[target];
+ const temp=a.weekday;a.weekday=b.weekday;b.weekday=temp;
+ save();renderAgenda();toast("Ordem dos treinos atualizada.");
+}
 function renderAgenda(){
  const start=startOfAgendaWeek(agendaWeekOffset), end=new Date(start);end.setDate(end.getDate()+6);
  const fmt=d=>d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
@@ -92,13 +109,14 @@ function renderAgenda(){
   if(dayPlan){
    const preview=dayPlan.exercises.slice(0,4).map(e=>`<li>${esc(e.name)} <span>${e.sets} × ${esc(e.reps)}</span></li>`).join("");
    const extra=dayPlan.exercises.length>4?`<li class="more-exercises">+ ${dayPlan.exercises.length-4} exercícios</li>`:"";
-   card.innerHTML=`<div class="agenda-day-top"><div class="agenda-date"><span>${dateLabel}</span><b>${String(date.getDate()).padStart(2,"0")}</b></div><div class="agenda-day-title"><h3>${esc(dayPlan.name)}</h3><p>${dayPlan.exercises.length} exercícios · ${state.profile.duration} min estimados</p></div><span class="agenda-status ${statusClass}">${status}</span></div><ul class="agenda-exercises">${preview}${extra}</ul><div class="agenda-card-footer"><span>♥ Cardio: ${dayPlan.cardio.minutes} min ao final</span><button class="small-btn agenda-open" data-day="${dayPlan.id}">${log?"Ver ficha":"Ver treino"} →</button></div>`;
+   card.innerHTML=`<div class="agenda-day-top"><div class="agenda-date"><span>${dateLabel}</span><b>${String(date.getDate()).padStart(2,"0")}</b></div><div class="agenda-day-title"><h3>${esc(dayPlan.name)}</h3><p>${dayPlan.exercises.length} exercícios · ${state.profile.duration} min estimados</p></div><span class="agenda-status ${statusClass}">${status}</span></div><ul class="agenda-exercises">${preview}${extra}</ul><div class="agenda-card-footer"><span>♥ Cardio: ${dayPlan.cardio.minutes} min ao final</span><div class="agenda-actions"><button class="small-btn agenda-move" data-move="${dayPlan.id}" data-dir="-1" aria-label="Mover treino para cima">↑</button><button class="small-btn agenda-move" data-move="${dayPlan.id}" data-dir="1" aria-label="Mover treino para baixo">↓</button><button class="small-btn agenda-open" data-day="${dayPlan.id}">${log?"Ver ficha":"Ver treino"} →</button></div></div>`;
   }else{
    card.innerHTML=`<div class="agenda-day-top"><div class="agenda-date"><span>${dateLabel}</span><b>${String(date.getDate()).padStart(2,"0")}</b></div><div class="agenda-day-title"><h3>Dia de recuperação</h3><p>Sem musculação programada</p></div><span class="agenda-status rest">Descanso</span></div><p class="agenda-rest-copy">Recuperação, mobilidade leve e sono também fazem parte do progresso.</p>`;
   }
   wrap.appendChild(card);
  }
  wrap.querySelectorAll(".agenda-open").forEach(btn=>btn.addEventListener("click",()=>{state.activeDay=btn.dataset.day;go("workout")}));
+ wrap.querySelectorAll(".agenda-move").forEach(btn=>btn.addEventListener("click",()=>moveWorkoutSlot(btn.dataset.move,+btn.dataset.dir)));
 }
 $("#agendaPrev").onclick=()=>{agendaWeekOffset--;renderAgenda()};
 $("#agendaNext").onclick=()=>{agendaWeekOffset++;renderAgenda()};
@@ -146,5 +164,5 @@ function parseRep(s){const n=String(s).match(/\d+/g);return n?+n[n.length-1]:0}
 function renderLibrary(){const q=($("#exerciseSearch").value||"").toLowerCase();const all=[...new Map([...catalog,...state.plan.flatMap(d=>d.exercises)].map(e=>[e.id,e])).values()].filter(e=>e.name.toLowerCase().includes(q));$("#libraryList").innerHTML=all.map(e=>`<article class="library-card"><div class="exercise-thumb">${e.icon}</div><div class="grow"><h3>${esc(e.name)}</h3><p>${esc(e.group)} · ${esc(e.tips)}</p><a class="video-link" href="${videoUrl(e)}" target="_blank" rel="noopener">▶ Assistir demonstração no YouTube</a></div></article>`).join("")||'<p class="muted">Nenhum exercício encontrado.</p>'}
 $("#exerciseSearch").oninput=renderLibrary;
 $("#resetBtn").onclick=()=>{if(confirm("Apagar perfil, ficha e histórico deste aparelho? Esta ação não pode ser desfeita.")){localStorage.removeItem(KEY);state={...defaultState};fillProfile(null);save();go("dashboard");toast("Dados apagados.")}};
-function init(){if(state.profile)fillProfile(state.profile);renderDashboard();renderProgress();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+function init(){if(state.profile)fillProfile(state.profile);else setWeekdayChecks(defaultWeekdays(+$("#days").value));renderDashboard();renderProgress();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 init();
