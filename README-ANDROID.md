@@ -47,3 +47,29 @@ Extraia o ZIP de atualização e envie o conteúdo da pasta do projeto para a ra
 Envie o conteúdo desta pasta para a raiz do repositório `vgomesd/fitplanner-pro`, substituindo os arquivos. Faça commit na branch `main`. O workflow `Build FitPlanner PRO APK` gera o novo artefato.
 
 **Atenção sobre instalação:** como a compilação usa assinatura de depuração gerada no ambiente de CI, o Android pode não aceitar instalar a nova compilação por cima da anterior. Se aparecer erro de assinatura, não desinstale antes de decidir sobre seus dados locais: desinstalar pode apagar histórico e configurações. A versão atual não tem exportação/importação de backup.
+
+
+## Atualização 1.3.1 — Backup, medidas e biblioteca ampliada
+- Exportação e restauração de backup JSON com perfil, ficha, cargas, histórico e medidas.
+- Registro de peso, cintura, peito, braço e coxa.
+- Biblioteca com mais de 50 exercícios adicionais, instruções, equipamento e filtros.
+- Mantida a chave de dados local para compatibilidade com a versão 1.2.0.
+- Android versionCode 4 / versionName 1.3.1.
+
+**Antes de atualizar:** abra a versão atual e exporte um backup. Guarde o arquivo fora do aparelho. Se o Android informar incompatibilidade de assinatura, não desinstale a versão anterior antes de exportar o backup.
+
+### Atualizar no GitHub
+Envie o conteúdo desta pasta para a raiz do repositório `vgomesd/fitplanner-pro`, substituindo os arquivos. Faça commit na branch `main`; aguarde o workflow e baixe o artefato `FitPlanner-PRO-debug-APK`.
+
+
+## Atualização 1.3.1 — Backup, medidas e biblioteca ampliada
+- Exportação e restauração de backup JSON com perfil, ficha, cargas, histórico e medidas.
+- Registro de peso, cintura, peito, braço e coxa.
+- Biblioteca com mais de 50 exercícios adicionais, instruções, equipamento e filtros.
+- Mantida a chave de dados local para compatibilidade com a versão 1.2.0.
+- Android versionCode 4 / versionName 1.3.1.
+
+**Antes de atualizar:** abra a versão atual e exporte um backup. Guarde o arquivo fora do aparelho. Se o Android informar incompatibilidade de assinatura, não desinstale a versão anterior antes de exportar o backup.
+
+### Atualizar no GitHub
+Envie o conteúdo desta pasta para a raiz do repositório `vgomesd/fitplanner-pro`, substituindo os arquivos. Faça commit na branch `main`; aguarde o workflow e baixe o artefato `FitPlanner-PRO-debug-APK`.
