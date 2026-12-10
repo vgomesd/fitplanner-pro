@@ -71,6 +71,9 @@
       <section id="progress" class="screen">
         <div class="page-head"><p class="eyebrow">DADOS E CONSISTÊNCIA</p><h1>Sua evolução</h1><p class="muted">Acompanhe frequência, cargas e recomendações.</p></div>
         <div class="stats-grid compact"><article class="stat-card"><span class="stat-label">Treinos concluídos</span><strong id="progressTotal">0</strong></article><article class="stat-card"><span class="stat-label">Sequência atual</span><strong id="streak">0 dias</strong></article></div>
+        <div class="section-heading"><div><p class="eyebrow">MEDIDAS E RESULTADOS</p><h2>Evolução corporal</h2></div></div>
+        <form id="metricsForm" class="panel form-panel metrics-form"><div class="form-row"><label>Data<input id="metricDate" type="date" required></label><label>Peso (kg)<input id="metricWeight" type="number" min="20" max="400" step="0.1" placeholder="Ex.: 85,5"></label></div><div class="form-row"><label>Cintura (cm)<input id="metricWaist" type="number" min="30" max="250" step="0.1"></label><label>Peito (cm)<input id="metricChest" type="number" min="30" max="250" step="0.1"></label></div><div class="form-row"><label>Braço (cm)<input id="metricArm" type="number" min="10" max="100" step="0.1"></label><label>Coxa (cm)<input id="metricThigh" type="number" min="20" max="150" step="0.1"></label></div><button class="primary-btn full" type="submit">Salvar medidas</button></form>
+        <article class="panel"><div class="panel-head"><div><h3>Histórico corporal</h3><p class="muted">Registros salvos neste aparelho</p></div></div><div id="weightChart" class="weight-chart"><p class="muted">O gráfico aparecerá após registrar pesos.</p></div><div id="metricsHistory" class="metrics-history"><p class="muted">Adicione sua primeira medição.</p></div></article>
         <article class="panel"><div class="panel-head"><div><h3>Progressão de cargas</h3><p class="muted">Compare suas últimas execuções</p></div></div><div id="loadHistory" class="load-history"><p class="muted">Seus registros aparecerão aqui após os treinos.</p></div></article>
         <div class="section-heading"><div><p class="eyebrow">INTELIGÊNCIA DE TREINO</p><h2>Próximos passos</h2></div></div>
         <div id="recommendations" class="recommendations"></div>
@@ -81,7 +84,8 @@
       <section id="library" class="screen">
         <div class="page-head"><p class="eyebrow">APRENDA A EXECUTAR</p><h1>Exercícios</h1><p class="muted">Vídeos demonstrativos e orientações de execução.</p></div>
         <input class="search" id="exerciseSearch" placeholder="Buscar exercício..." aria-label="Buscar exercício">
-        <div id="libraryList" class="library-list"></div>
+        <div class="library-filters"><select id="libraryGroup"><option value="">Todos os grupos</option><option>Peito</option><option>Costas</option><option>Ombros</option><option>Braços</option><option>Pernas</option><option>Glúteos</option><option>Core</option><option>Cardio</option></select><select id="libraryEquipment"><option value="">Todos equipamentos</option><option value="Máquina">Máquina</option><option value="Halteres">Halteres</option><option value="Barra">Barra</option><option value="Cabo">Cabo/polia</option><option value="Peso corporal">Peso corporal</option><option value="Elástico">Elástico</option></select></div>
+        <p class="muted library-count" id="libraryCount"></p><div id="libraryList" class="library-list"></div>
       </section>
 
       <section id="profile" class="screen">
@@ -109,6 +113,7 @@
           <div class="notice">As informações sobre dor servem para sinalizar exercícios que exigem avaliação ou adaptação. O app não faz diagnóstico. Não treine através da dor; procure orientação profissional quando necessário.</div>
           <button class="primary-btn full" type="submit">Gerar / atualizar minha ficha →</button>
         </form>
+        <article class="panel backup-panel"><p class="eyebrow">SEGURANÇA DOS DADOS</p><h3>Backup e restauração</h3><p class="muted">Exporte seu perfil, ficha, cargas, histórico e medidas. Guarde o arquivo fora do celular.</p><div class="backup-actions"><button class="primary-btn" id="exportBackupBtn" type="button">Exportar backup</button><button class="secondary-btn" id="importBackupBtn" type="button">Restaurar backup</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div><small class="muted">A restauração substitui os dados atuais. Faça um backup antes de importar outro arquivo.</small></article>
         <button class="danger-btn full" id="resetBtn">Apagar dados deste aparelho</button>
       </section>
     </main>
@@ -124,7 +129,7 @@
   </div>
 
   <dialog id="editDialog" class="dialog"><form method="dialog" id="editForm"><div class="dialog-head"><div><p class="eyebrow">PERSONALIZAR</p><h2>Editar exercício</h2></div><button class="icon-btn" value="cancel">✕</button></div><input type="hidden" id="editId"><label>Nome<input id="editName" required></label><div class="form-row"><label>Séries<input id="editSets" type="number" min="1" max="10"></label><label>Repetições<input id="editReps" type="text"></label></div><div class="form-row"><label>Carga (kg)<input id="editLoad" type="number" min="0" step="0.5"></label><label>Descanso (s)<input id="editRest" type="number" min="15" max="300"></label></div><label>Vídeo demonstrativo (URL)<input id="editVideo" type="url" placeholder="https://..."></label><button class="primary-btn full" id="saveExerciseBtn" value="save">Salvar alterações</button></form></dialog>
-  <dialog id="timerDialog" class="dialog timer-dialog"><div class="dialog-head"><div><p class="eyebrow">RECUPERAÇÃO</p><h2>Tempo de descanso</h2></div><button class="icon-btn" id="closeTimer">✕</button></div><div class="timer-ring"><strong id="timerValue">01:30</strong><span>REST</span></div><div class="timer-controls"><button class="secondary-btn" id="minusTimer">− 15s</button><button class="primary-btn" id="pauseTimer">Pausar</button><button class="secondary-btn" id="plusTimer">+ 15s</button></div><p class="muted center" id="timerMessage">Respire e prepare a próxima série.</p></dialog>
+  <dialog id="timerDialog" class="dialog timer-dialog"><div class="dialog-head"><div><p class="eyebrow">RECUPERAÇÃO</p><h2>Tempo de descanso</h2></div><button class="icon-btn" id="closeTimer">✕</button></div><div class="timer-ring"><strong id="timerValue">01:00</strong><span>REST</span></div><div class="timer-controls"><button class="secondary-btn" id="minusTimer">− 15s</button><button class="primary-btn" id="pauseTimer">Pausar</button><button class="secondary-btn" id="plusTimer">+ 15s</button></div><p class="muted center" id="timerMessage">Respire e prepare a próxima série.</p></dialog>
   <div id="toast" class="toast" role="status"></div>
   <script src="app.js"></script>
 </body>

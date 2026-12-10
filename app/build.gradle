@@ -1,4 +1,4 @@
-apply plugin: 'com.android.application'
+plugins { id 'com.android.application' }
 
 android {
     namespace 'com.fitplanner.pro'
@@ -8,8 +8,8 @@ android {
         applicationId 'com.fitplanner.pro'
         minSdk 23
         targetSdk 35
-        versionCode 3
-        versionName '1.2.0'
+        versionCode 6
+        versionName '1.4.0'
     }
 
     buildTypes {
